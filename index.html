@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organiza MC — Inventário do Ministério da Criança</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #0284c7 100%);
+      color: #fff;
+      padding: 20px 18px 26px;
+      box-shadow: 0 6px 24px rgba(49, 46, 129, 0.22);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      opacity: 0.9;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: var(--warning-soft);
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #86efac;
+    }
+
+    .dot.syncing { background: #fde047; animation: pulse 1s infinite; }
+    .dot.offline { background: #fca5a5; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .search-box {
+      position: relative;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 10px 12px;
+      font-size: 1rem;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .main {
+      max-width: 1240px;
+      margin: -12px auto 48px;
+      padding: 0 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .filters-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .cabinet-section {
+      margin-bottom: 26px;
+    }
+
+    .cabinet-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border-left: 5px solid var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .cabinet-header.front { border-left-color: #0284c7; }
+
+    .cabinet-header h2 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .cabinet-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .niches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 12px;
+    }
+
+    .niche-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+
+    .niche-card.empty {
+      background: #fafbfd;
+      border-style: dashed;
+      opacity: 0.85;
+    }
+
+    .niche-card.highlight-match {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .niche-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .niche-code {
+      font-weight: 800;
+      font-size: 0.96rem;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .niche-card.empty .niche-code {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .niche-count {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .item-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      border: 1px solid #eef2f6;
+      font-size: 0.88rem;
+    }
+
+    .item-row.in-use {
+      background: var(--warning-soft);
+      border-color: #fde68a;
+    }
+
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .item-title-line {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge-use {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .loan-info {
+      font-size: 0.77rem;
+      color: #78350f;
+      background: rgba(254, 243, 199, 0.75);
+      border: 1px solid #fde68a;
+      border-radius: 7px;
+      padding: 4px 7px;
+      line-height: 1.35;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 3px 5px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .icon-btn:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-style: italic;
+      padding: 6px 0;
+    }
+
+    mark {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.28);
+    }
+
+    .modal h3 { margin: 0 0 12px; font-size: 1.15rem; }
+
+    .modal-subtitle {
+      font-size: 0.86rem;
+      color: #475569;
+      margin: 0 0 14px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="top-bar">
+        <div class="brand">
+          <h1>Organiza MC</h1>
+          <p>Inventário dos Armários — Ministério da Criança</p>
+        </div>
+        <div class="header-actions">
+          <div class="sync-pill" id="syncPill" title="Status da conexão com Google Docs">
+            <span class="dot" id="syncDot"></span>
+            <span id="syncText">Pronto</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="openAddModal()">+ Novo Item</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="openDocModal()">Google Docs</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="openExportModal()">Exportar</button>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Buscar item, nicho, pessoa ou data (ex.: ovelha, CPB Kids, D4, Maria, 30/11/2026)..."
+          oninput="render()"
+        />
+        <button type="button" class="btn btn-primary" onclick="clearSearch()">Limpar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="stats-grid" id="statsGrid"></section>
+
+    <section class="filters-bar">
+      <div class="chip-group" id="viewChips">
+        <button type="button" class="chip active" data-view="all" onclick="setView('all')">Todos os nichos</button>
+        <button type="button" class="chip" data-view="occupied" onclick="setView('occupied')">Apenas ocupados</button>
+        <button type="button" class="chip" data-view="empty" onclick="setView('empty')">Vazios / Livres</button>
+        <button type="button" class="chip" data-view="inuse" onclick="setView('inuse')">Em uso na aula</button>
+      </div>
+
+      <div class="chip-group" id="cabinetChips">
+        <button type="button" class="chip active" data-cab="all" onclick="setCab('all')">Ambos armários</button>
+        <button type="button" class="chip" data-cab="Armário da Esquerda" onclick="setCab('Armário da Esquerda')">Esquerda (Porta)</button>
+        <button type="button" class="chip" data-cab="Armários da Frente" onclick="setCab('Armários da Frente')">Frente</button>
+      </div>
+    </section>
+
+    <div id="cabinetsContainer"></div>
+  </main>
+
+  <!-- Modal Empréstimo / Em Uso na Aula -->
+  <div class="modal-backdrop" id="loanModal">
+    <div class="modal">
+      <h3 id="loanModalTitle">Marcar em uso / empréstimo</h3>
+      <p class="modal-subtitle" id="loanItemLabel"></p>
+      <div class="field">
+        <label for="loanBorrowerInput">Para quem foi emprestado / responsável na aula</label>
+        <input type="text" id="loanBorrowerInput" placeholder="Ex.: Professora Ana — Jardim de Infância" />
+      </div>
+      <div class="field">
+        <label for="loanDateInput">Data em que foi emprestado</label>
+        <input type="date" id="loanDateInput" />
+      </div>
+      <div class="modal-footer" id="loanModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Modal Adicionar / Editar / Mover -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <h3 id="itemModalTitle">Adicionar item</h3>
+      <div class="field">
+        <label>Armário</label>
+        <select id="modalCabinet" onchange="refreshNicheOptions()"></select>
+      </div>
+      <div class="field">
+        <label>Nicho / Prateleira</label>
+        <select id="modalNiche"></select>
+      </div>
+      <div class="field">
+        <label>Nome do item / material</label>
+        <input type="text" id="modalItemText" placeholder="Ex.: Caixa 3: ovelhas de feltro" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('itemModal')">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="saveItemModal()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Google Docs -->
+  <div class="modal-backdrop" id="docModal">
+    <div class="modal">
+      <h3>Sincronização com Google Docs</h3>
+      <p class="modal-subtitle">
+        Toda alteração feita aqui é enviada automaticamente para o seu documento via Google Apps Script.
+      </p>
+      <div class="field">
+        <label>URL do App da Web (Google Apps Script /exec)</label>
+        <input type="url" id="scriptUrlInput" />
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn btn-danger btn-sm" onclick="disconnectScript()">Desconectar</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-warning btn-sm" onclick="pullFromDoc('merge')">Mesclar do Doc</button>
+          <button type="button" class="btn btn-warning btn-sm" onclick="pullFromDoc('replace')">Substituir pelo Doc</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="saveScriptUrl()">Salvar URL</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal('docModal')">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Exportar -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal">
+      <h3>Exportar inventário</h3>
+      <div class="field">
+        <label>Lista formatada para Google Docs / WhatsApp</label>
+        <textarea id="exportText" rows="10" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" onclick="copyExportText()">Copiar texto</button>
+        <button type="button" class="btn btn-success btn-sm" onclick="downloadCsv()">Baixar CSV</button>
+        <button type="button" class="btn btn-sm" onclick="closeModal('exportModal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0XSJNmHMwaQIHa98tKS-CK2MKRxaKuoBi9AZ2IWBs2nWuHF99k1p0chKQ_V8AbuBO/exec";
+    const STORAGE_KEY = "organiza_mc_data_v1";
+    const IN_USE_KEY = "organiza_mc_inuse_v1";
+    const QUEUE_KEY = "organiza_mc_queue_v1";
+    const URL_KEY = "organiza_mc_script_url_v1";
+
+    const INITIAL_DATA = [
+      { armario: "Armário da Esquerda", nicho: "A1", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "A2", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "A3", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "A4", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "A6", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "B1", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "B2", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "B3", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "B4", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "B5", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "B6", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "C1", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "C2", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "C3", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "C4", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "C5", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "C6", itens: [] },
+      { armario: "Armário da Esquerda", nicho: "D2", itens: ["Autista", "Aves", "Bíblias", "Conchas", "Flores", "Lâmpadas"] },
+      { armario: "Armário da Esquerda", nicho: "D3", itens: ["Acessórios reais + taças", "Faixas e cintos", "Luvinhas de animais + luvinhas criação", "Móveis do santuário + móveis"] },
+      { armario: "Armário da Esquerda", nicho: "D4", itens: ["Aviões", "Borrifadores", "Ferramentas infantis", "Fósforos e velas", "Lanternas e lamparinas", "Palitos", "Pauzinhos", "Penas", "Pente/espelho/escova", "Porta-guardanapos", "Rede", "Rostinho de EVA no palito/corações de EVA no palito", "Utensílios de cozinha"] },
+      { armario: "Armário da Esquerda", nicho: "D5", itens: ["Arco-íris", "Garrafas e jarros", "Porta-retrato em MDF", "Roupas"] },
+      { armario: "Armário da Esquerda", nicho: "D6", itens: ["Ovelhas", "Peixes de tecido"] },
+
+      { armario: "Armários da Frente", nicho: "A1 (parte de cima)", itens: [] },
+      { armario: "Armários da Frente", nicho: "A2", itens: [] },
+      { armario: "Armários da Frente", nicho: "A3", itens: [] },
+      { armario: "Armários da Frente", nicho: "A4", itens: [] },
+      { armario: "Armários da Frente", nicho: "A5", itens: [] },
+      { armario: "Armários da Frente", nicho: "A6 (piso)", itens: ["Feira de talentos/brindes", "Tocos", "Pedras"] },
+      { armario: "Armários da Frente", nicho: "B (parte de cima)", itens: [] },
+      { armario: "Armários da Frente", nicho: "B1", itens: [] },
+      { armario: "Armários da Frente", nicho: "B2", itens: [] },
+      { armario: "Armários da Frente", nicho: "B3", itens: [] },
+      { armario: "Armários da Frente", nicho: "B4", itens: [] },
+      { armario: "Armários da Frente", nicho: "B5", itens: [] },
+      { armario: "Armários da Frente", nicho: "B6 (piso)", itens: [] },
+      { armario: "Armários da Frente", nicho: "C (parte de cima)", itens: [] },
+      { armario: "Armários da Frente", nicho: "C1", itens: [] },
+      { armario: "Armários da Frente", nicho: "C2", itens: [] },
+      { armario: "Armários da Frente", nicho: "C3", itens: [] },
+      { armario: "Armários da Frente", nicho: "C4", itens: [] },
+      { armario: "Armários da Frente", nicho: "C5", itens: [] },
+      { armario: "Armários da Frente", nicho: "C6 (piso)", itens: [] },
+      { armario: "Armários da Frente", nicho: "D (parte de cima)", itens: [] },
+      { armario: "Armários da Frente", nicho: "D1", itens: [] },
+      { armario: "Armários da Frente", nicho: "D2", itens: [] },
+      { armario: "Armários da Frente", nicho: "D3", itens: [] },
+      { armario: "Armários da Frente", nicho: "D4", itens: [] },
+      { armario: "Armários da Frente", nicho: "D5", itens: [] },
+      { armario: "Armários da Frente", nicho: "D6 (piso)", itens: [] },
+      { armario: "Armários da Frente", nicho: "E1(parte de cima)", itens: [] },
+      { armario: "Armários da Frente", nicho: "E2", itens: ["Animais de borracha diversos", "Pergaminhos/dez mandamentos", "Instrumentos musicais"] },
+      { armario: "Armários da Frente", nicho: "E3", itens: ["Caixa 1: cachorro, coelho, galo, gato, pato", "Caixa 2: leão, tigre"] },
+      { armario: "Armários da Frente", nicho: "E4", itens: ["Caixa 1: cavalo, cobra, ovelha grande, sapo, tartaruga, vaca", "Caixa 2: elefante, esquilos, gorila, girafa, jacaré, macacos"] },
+      { armario: "Armários da Frente", nicho: "E5", itens: ["Bonecas diversas", "Pastor de ovelhas", "Princesa do Egito", "Rei", "Sacerdote"] },
+      { armario: "Armários da Frente", nicho: "E6 (piso)", itens: ["Balões em MDF"] },
+      { armario: "Armários da Frente", nicho: "F1(parte de cima)", itens: [] },
+      { armario: "Armários da Frente", nicho: "F2", itens: ["Capivaras", "Decoração de EVA", "Decoração de mar/rede", "Focas de feltro"] },
+      { armario: "Armários da Frente", nicho: "F3", itens: ["EVA diversos: árvores, flocos de neve, flores, macacos, nuvens, passarinhos", "pombas de papel", "animais decoração"] },
+      { armario: "Armários da Frente", nicho: "F4", itens: ["Caixa 1: almofadas sorriso, corações, polvo do humor", "Caixa 2: bambi, canguru, coala, dromedário, lhama, pandas, urso polar"] },
+      { armario: "Armários da Frente", nicho: "F5", itens: ["Coroa", "Bonecas diversas", "Espadas"] },
+      { armario: "Armários da Frente", nicho: "F6 (piso)", itens: ["Pranchetas"] },
+      { armario: "Armários da Frente", nicho: "G1 (parte de cima)", itens: [] },
+      { armario: "Armários da Frente", nicho: "G2", itens: ["Histórias bíblicas", "Histórias diversas", "Rolos de personagens bíblicos"] },
+      { armario: "Armários da Frente", nicho: "G3", itens: ["Criação", "Fornalha ardente", "Histórias bíblicas em EVA", "Personagens bíblicos em EVA"] },
+      { armario: "Armários da Frente", nicho: "G4", itens: ["Histórias CPB Kids: A Arca de Noé, A estátua e o sonho do rei, Davi e Golias, Ester e Assuero, Jesus o Bebê Prometido, Jonas e o grande peixe, Moisés e o Faraó, Sansão", "Arca de Noé em MDF", "Crianças em oração", "Crianças típicas", "História de Naamã", "Poço de madeira"] },
+      { armario: "Armários da Frente", nicho: "G5", itens: ["Cenários", "Músicas"] },
+      { armario: "Armários da Frente", nicho: "G6 (piso)", itens: ["Artigos de festa", "Fantoches"] },
+      { armario: "Armários da Frente", nicho: "H1 (parte de cima)", itens: [] },
+      { armario: "Armários da Frente", nicho: "H2", itens: ["Alimentos: frutas, legumes, pães", "Incentivos de ofertas"] },
+      { armario: "Armários da Frente", nicho: "H3", itens: ["Incentivos de oração e pontuação", "Incentivos de presença"] },
+      { armario: "Armários da Frente", nicho: "H4", itens: ["Animais", "Anjos no palito", "Crianças", "Harpa", "Homens", "Jesus e anjos", "Mulheres", "Personagens bíblicos", "Sandálias", "Sol, lua, estrelas, mundo"] },
+      { armario: "Armários da Frente", nicho: "H5", itens: ["Cestas", "Jesus e anjos grandes", "Madeira"] },
+      { armario: "Armários da Frente", nicho: "H6 (piso)", itens: [] }
+    ];
+
+    function cloneInitial() {
+      return INITIAL_DATA.map(d => ({ armario: d.armario, nicho: d.nicho, itens: [...d.itens] }));
+    }
+
+    function safeJsonParse(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function normalizeInUseMap(rawMap) {
+      if (!rawMap || typeof rawMap !== "object" || Array.isArray(rawMap)) return {};
+      const out = {};
+      for (const [k, v] of Object.entries(rawMap)) {
+        if (!v) continue;
+        if (typeof v === "object") {
+          out[k] = {
+            active: v.active !== false,
+            paraQuem: String(v.paraQuem || "").trim(),
+            dataEmprestimo: String(v.dataEmprestimo || "").trim()
+          };
+        } else {
+          out[k] = {
+            active: true,
+            paraQuem: "",
+            dataEmprestimo: ""
+          };
+        }
+      }
+      return out;
+    }
+
+    const storedData = safeJsonParse(STORAGE_KEY, null);
+    let data = Array.isArray(storedData) && storedData.length > 0 ? storedData : cloneInitial();
+    let inUseMap = normalizeInUseMap(safeJsonParse(IN_USE_KEY, {}));
+    let syncQueue = safeJsonParse(QUEUE_KEY, []);
+    if (!Array.isArray(syncQueue)) syncQueue = [];
+
+    let scriptUrl = localStorage.getItem(URL_KEY);
+    if (scriptUrl === null) {
+      scriptUrl = DEFAULT_SCRIPT_URL;
+      localStorage.setItem(URL_KEY, scriptUrl);
+    }
+
+    let currentView = "all";
+    let currentCab = "all";
+    let editContext = null;
+    let loanContext = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncText");
+      if (dot) dot.className = "dot " + (state === "syncing" ? "syncing" : state === "offline" ? "offline" : "");
+      if (label) label.textContent = text;
+    }
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        localStorage.setItem(IN_USE_KEY, JSON.stringify(inUseMap));
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(syncQueue));
+      } catch (e) {}
+    }
+
+    function itemKey(armario, nicho, item) {
+      return `${armario}::${nicho}::${item}`;
+    }
+
+    function getLoanInfo(armario, nicho, item) {
+      const entry = inUseMap[itemKey(armario, nicho, item)];
+      if (!entry || entry.active === false) return null;
+      return entry;
+    }
+
+    function todayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatBrDate(isoDate) {
+      if (!isoDate) return "";
+      const parts = String(isoDate).split("-");
+      if (parts.length === 3 && parts[0].length === 4) {
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+      return String(isoDate);
+    }
+
+    function formatLoanSummary(loan) {
+      if (!loan) return "";
+      const parts = [];
+      if (loan.paraQuem) parts.push(`Para: ${loan.paraQuem}`);
+      if (loan.dataEmprestimo) parts.push(`Data: ${formatBrDate(loan.dataEmprestimo)}`);
+      return parts.join(" · ");
+    }
+
+    function enqueueNicheSync(armario, nicho) {
+      const slot = data.find(d => d.armario === armario && d.nicho === nicho);
+      if (!slot) return;
+      syncQueue = syncQueue.filter(q => !(q.armario === armario && q.nicho === nicho));
+      syncQueue.push({ armario, nicho, itens: [...slot.itens] });
+      persistLocal();
+      flushSyncQueue();
+    }
+
+    async function flushSyncQueue() {
+      if (!scriptUrl) {
+        setSyncStatus("offline", "Sem URL do Doc");
+        return;
+      }
+      if (!syncQueue.length) {
+        setSyncStatus("ok", "Sincronizado");
+        return;
+      }
+      setSyncStatus("syncing", `Sincronizando (${syncQueue.length})...`);
+      const remaining = [];
+      for (const payload of syncQueue) {
+        try {
+          await fetch(scriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          remaining.push(payload);
+        }
+      }
+      syncQueue = remaining;
+      persistLocal();
+      if (syncQueue.length === 0) {
+        setSyncStatus("ok", "Sincronizado");
+      } else {
+        setSyncStatus("offline", `${syncQueue.length} pendente(s)`);
+      }
+    }
+
+    async function pullFromDoc(mode = "merge", silent = false) {
+      if (!scriptUrl) {
+        if (!silent) showToast("Configure a URL do Google Apps Script primeiro.");
+        return;
+      }
+      setSyncStatus("syncing", "Buscando no Doc...");
+      try {
+        const res = await fetch(scriptUrl);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remote = await res.json();
+        if (!Array.isArray(remote) || !remote.length) throw new Error("Resposta vazia");
+
+        if (mode === "replace") {
+          data = data.map(localSlot => {
+            const match = remote.find(r => r.armario === localSlot.armario && r.nicho === localSlot.nicho);
+            return match ? { ...localSlot, itens: Array.isArray(match.itens) ? match.itens : [] } : localSlot;
+          });
+        } else {
+          data = data.map(localSlot => {
+            const match = remote.find(r => r.armario === localSlot.armario && r.nicho === localSlot.nicho);
+            if (!match || !Array.isArray(match.itens)) return localSlot;
+            const merged = [...localSlot.itens];
+            for (const rItem of match.itens) {
+              if (!merged.some(m => m.toLowerCase() === rItem.toLowerCase())) {
+                merged.push(rItem);
+              }
+            }
+            return { ...localSlot, itens: merged };
+          });
+        }
+        persistLocal();
+        render();
+        setSyncStatus("ok", "Sincronizado");
+        if (!silent) showToast(mode === "replace" ? "Dados substituídos pelo Google Docs." : "Dados mesclados com o Google Docs.");
+      } catch (e) {
+        setSyncStatus("offline", "Modo local");
+        if (!silent) showToast("Não foi possível ler o Doc agora.");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeRegex(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      return safe.replace(new RegExp("(" + escapeRegex(query) + ")", "gi"), "<mark>$1</mark>");
+    }
+
+    function setView(view) {
+      currentView = view;
+      document.querySelectorAll("#viewChips .chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.view === view);
+      });
+      render();
+    }
+
+    function setCab(cab) {
+      currentCab = cab;
+      document.querySelectorAll("#cabinetChips .chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.cab === cab);
+      });
+      render();
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      render();
+    }
+
+    function renderStats() {
+      const statsEl = document.getElementById("statsGrid");
+      if (!statsEl) return;
+      const totalNiches = data.length;
+      const occupiedNiches = data.filter(d => d.itens.length > 0).length;
+      const totalItems = data.reduce((acc, d) => acc + d.itens.length, 0);
+      const inUseCount = Object.values(inUseMap).filter(v => v && v.active !== false).length;
+
+      statsEl.innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total de Itens</div><div class="stat-value">${totalItems}</div></div>
+        <div class="stat-card"><div class="stat-label">Nichos Ocupados</div><div class="stat-value">${occupiedNiches} / ${totalNiches}</div></div>
+        <div class="stat-card"><div class="stat-label">Nichos Livres</div><div class="stat-value">${totalNiches - occupiedNiches}</div></div>
+        <div class="stat-card"><div class="stat-label">Em Uso na Aula</div><div class="stat-value" style="color:var(--warning)">${inUseCount}</div></div>
+      `;
+    }
+
+    function matchesQueryItem(slot, item, query) {
+      if (!query) return true;
+      if (slot.nicho.toLowerCase().includes(query)) return true;
+      if (item.toLowerCase().includes(query)) return true;
+      const loan = getLoanInfo(slot.armario, slot.nicho, item);
+      if (loan) {
+        if (loan.paraQuem.toLowerCase().includes(query)) return true;
+        if (loan.dataEmprestimo.toLowerCase().includes(query)) return true;
+        if (formatBrDate(loan.dataEmprestimo).toLowerCase().includes(query)) return true;
+      }
+      return false;
+    }
+
+    function render() {
+      renderStats();
+      const searchEl = document.getElementById("searchInput");
+      const container = document.getElementById("cabinetsContainer");
+      if (!container) return;
+
+      const query = (searchEl ? searchEl.value : "").trim().toLowerCase();
+      const cabinets = currentCab === "all" ? ["Armário da Esquerda", "Armários da Frente"] : [currentCab];
+
+      let html = "";
+      for (const cab of cabinets) {
+        const cabSlots = data.filter(d => d.armario === cab);
+        const filtered = cabSlots.filter(slot => {
+          const hasInUse = slot.itens.some(it => Boolean(getLoanInfo(slot.armario, slot.nicho, it)));
+          if (currentView === "occupied" && slot.itens.length === 0) return false;
+          if (currentView === "empty" && slot.itens.length > 0) return false;
+          if (currentView === "inuse" && !hasInUse) return false;
+
+          if (query) {
+            const nicheMatch = slot.nicho.toLowerCase().includes(query);
+            const itemMatch = slot.itens.some(it => {
+              const matchItem = matchesQueryItem(slot, it, query);
+              if (currentView === "inuse") return matchItem && Boolean(getLoanInfo(slot.armario, slot.nicho, it));
+              return matchItem;
+            });
+            return nicheMatch || itemMatch;
+          }
+          return true;
+        });
+
+        const cabItemsCount = cabSlots.reduce((s, d) => s + d.itens.length, 0);
+        const cabOccupiedCount = cabSlots.filter(d => d.itens.length > 0).length;
+
+        html += `
+          <section class="cabinet-section">
+            <div class="cabinet-header ${cab === "Armários da Frente" ? "front" : ""}">
+              <h2>${escapeHtml(cab)}</h2>
+              <div class="cabinet-meta">${cabOccupiedCount} nichos ocupados · ${cabItemsCount} itens</div>
+            </div>
+            <div class="niches-grid">
+        `;
+
+        if (!filtered.length) {
+          html += `<div class="empty-msg">Nenhum nicho encontrado com os filtros atuais.</div>`;
+        } else {
+          for (const slot of filtered) {
+            const isEmpty = slot.itens.length === 0;
+            const isMatch = Boolean(query);
+            const cabJs = escapeAttr(slot.armario);
+            const nichoJs = escapeAttr(slot.nicho);
+
+            html += `
+              <div class="niche-card ${isEmpty ? "empty" : ""} ${isMatch ? "highlight-match" : ""}">
+                <div class="niche-top">
+                  <span class="niche-code">${highlightText(slot.nicho, query)}</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="niche-count">${slot.itens.length} ${slot.itens.length === 1 ? "item" : "itens"}</span>
+                    <button type="button" class="btn btn-sm" onclick="openAddModal('${cabJs}', '${nichoJs}')">+ Add</button>
+                  </div>
+                </div>
+                <ul class="item-list">
+            `;
+
+            if (isEmpty) {
+              html += `<div class="empty-msg">Nicho vazio</div>`;
+            } else {
+              slot.itens.forEach((item, idx) => {
+                const loan = getLoanInfo(slot.armario, slot.nicho, item);
+                const isInUse = Boolean(loan);
+                if (query && currentView === "inuse" && !isInUse) return;
+                if (query && !matchesQueryItem(slot, item, query)) return;
+
+                const summary = formatLoanSummary(loan);
+
+                html += `
+                  <li class="item-row ${isInUse ? "in-use" : ""}">
+                    <div class="item-main">
+                      <div class="item-title-line">
+                        <span>${highlightText(item, query)}</span>
+                        ${isInUse ? `<span class="badge-use">Em uso</span>` : ""}
+                      </div>
+                      ${isInUse && summary ? `<div class="loan-info">${highlightText(summary, query)}</div>` : ""}
+                    </div>
+                    <div class="item-actions">
+                      <button type="button" class="icon-btn" title="Marcar/desmarcar em uso ou empréstimo" onclick="openLoanModal('${cabJs}', '${nichoJs}', ${idx})">🎒</button>
+                      <button type="button" class="icon-btn" title="Editar item" onclick="openEditModal('${cabJs}', '${nichoJs}', ${idx})">✏️</button>
+                      <button type="button" class="icon-btn" title="Mover para outro nicho" onclick="openMoveModal('${cabJs}', '${nichoJs}', ${idx})">↪️</button>
+                      <button type="button" class="icon-btn" title="Excluir item" onclick="deleteItem('${cabJs}', '${nichoJs}', ${idx})">🗑️</button>
+                    </div>
+                  </li>
+                `;
+              });
+            }
+
+            html += `</ul></div>`;
+          }
+        }
+
+        html += `</div></section>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openLoanModal(armario, nicho, index) {
+      const slot = data.find(d => d.armario === armario && d.nicho === nicho);
+      if (!slot) return;
+      const item = slot.itens[index];
+      const existing = getLoanInfo(armario, nicho, item);
+
+      loanContext = { armario, nicho, item };
+      document.getElementById("loanModalTitle").textContent = existing
+        ? "Gerenciar item em uso / empréstimo"
+        : "Marcar como em uso na aula / emprestado";
+      document.getElementById("loanItemLabel").textContent = `${item} (${armario} · ${nicho})`;
+      document.getElementById("loanBorrowerInput").value = existing ? existing.paraQuem : "";
+      document.getElementById("loanDateInput").value = existing && existing.dataEmprestimo
+        ? existing.dataEmprestimo
+        : todayIsoDate();
+
+      const footer = document.getElementById("loanModalFooter");
+      if (existing) {
+        footer.innerHTML = `
+          <button type="button" class="btn btn-warning" onclick="unmarkInUse()">Desmarcar (Devolvido)</button>
+          <button type="button" class="btn" onclick="closeModal('loanModal')">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="saveLoanModal()">Salvar dados</button>
+        `;
+      } else {
+        footer.innerHTML = `
+          <button type="button" class="btn" onclick="closeModal('loanModal')">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="saveLoanModal()">Confirmar em uso</button>
+        `;
+      }
+
+      openModal("loanModal");
+      setTimeout(() => document.getElementById("loanBorrowerInput").focus(), 50);
+    }
+
+    function saveLoanModal() {
+      if (!loanContext) return;
+      const paraQuem = document.getElementById("loanBorrowerInput").value.trim();
+      const dataEmprestimo = document.getElementById("loanDateInput").value.trim();
+      const k = itemKey(loanContext.armario, loanContext.nicho, loanContext.item);
+
+      inUseMap[k] = {
+        active: true,
+        paraQuem,
+        dataEmprestimo
+      };
+      persistLocal();
+      closeModal("loanModal");
+      render();
+      showToast(`"${loanContext.item}" marcado como em uso.`);
+    }
+
+    function unmarkInUse() {
+      if (!loanContext) return;
+      const k = itemKey(loanContext.armario, loanContext.nicho, loanContext.item);
+      delete inUseMap[k];
+      persistLocal();
+      closeModal("loanModal");
+      render();
+      showToast(`"${loanContext.item}" devolvido ao armário.`);
+    }
+
+    function refreshNicheOptions(selectedNicho = null) {
+      const cab = document.getElementById("modalCabinet").value;
+      const sel = document.getElementById("modalNiche");
+      const options = data.filter(d => d.armario === cab);
+      sel.innerHTML = options.map(o => `<option value="${escapeHtml(o.nicho)}">${escapeHtml(o.nicho)}</option>`).join("");
+      if (selectedNicho && options.some(o => o.nicho === selectedNicho)) {
+        sel.value = selectedNicho;
+      }
+    }
+
+    function openAddModal(armario = "Armário da Esquerda", nicho = null) {
+      editContext = { mode: "add" };
+      document.getElementById("itemModalTitle").textContent = "Adicionar item";
+      document.getElementById("modalCabinet").value = armario;
+      refreshNicheOptions(nicho);
+      document.getElementById("modalItemText").value = "";
+      openModal("itemModal");
+      setTimeout(() => document.getElementById("modalItemText").focus(), 50);
+    }
+
+    function openEditModal(armario, nicho, index) {
+      const slot = data.find(d => d.armario === armario && d.nicho === nicho);
+      if (!slot) return;
+      editContext = { mode: "edit", armario, nicho, index };
+      document.getElementById("itemModalTitle").textContent = "Editar item";
+      document.getElementById("modalCabinet").value = armario;
+      refreshNicheOptions(nicho);
+      document.getElementById("modalItemText").value = slot.itens[index];
+      openModal("itemModal");
+    }
+
+    function openMoveModal(armario, nicho, index) {
+      const slot = data.find(d => d.armario === armario && d.nicho === nicho);
+      if (!slot) return;
+      editContext = { mode: "move", armario, nicho, index };
+      document.getElementById("itemModalTitle").textContent = "Mover item para outro nicho";
+      document.getElementById("modalCabinet").value = armario;
+      refreshNicheOptions(nicho);
+      document.getElementById("modalItemText").value = slot.itens[index];
+      openModal("itemModal");
+    }
+
+    function saveItemModal() {
+      const targetCab = document.getElementById("modalCabinet").value;
+      const targetNiche = document.getElementById("modalNiche").value;
+      const text = document.getElementById("modalItemText").value.trim();
+      if (!text) {
+        showToast("Digite o nome do item.");
+        return;
+      }
+
+      if (editContext.mode === "add") {
+        const dest = data.find(d => d.armario === targetCab && d.nicho === targetNiche);
+        dest.itens.push(text);
+        persistLocal();
+        enqueueNicheSync(targetCab, targetNiche);
+        showToast(`Adicionado em ${targetNiche}.`);
+      } else if (editContext.mode === "edit") {
+        const src = data.find(d => d.armario === editContext.armario && d.nicho === editContext.nicho);
+        const oldText = src.itens[editContext.index];
+        const oldKey = itemKey(editContext.armario, editContext.nicho, oldText);
+        const existingLoan = inUseMap[oldKey];
+        delete inUseMap[oldKey];
+
+        src.itens[editContext.index] = text;
+        if (existingLoan) {
+          inUseMap[itemKey(editContext.armario, editContext.nicho, text)] = existingLoan;
+        }
+        persistLocal();
+        enqueueNicheSync(editContext.armario, editContext.nicho);
+        showToast("Item atualizado.");
+      } else if (editContext.mode === "move") {
+        const src = data.find(d => d.armario === editContext.armario && d.nicho === editContext.nicho);
+        const dest = data.find(d => d.armario === targetCab && d.nicho === targetNiche);
+        const movedText = src.itens[editContext.index];
+        const oldKey = itemKey(editContext.armario, editContext.nicho, movedText);
+        const existingLoan = inUseMap[oldKey];
+        delete inUseMap[oldKey];
+
+        src.itens.splice(editContext.index, 1);
+        dest.itens.push(text);
+        if (existingLoan) {
+          inUseMap[itemKey(targetCab, targetNiche, text)] = existingLoan;
+        }
+        persistLocal();
+        enqueueNicheSync(editContext.armario, editContext.nicho);
+        if (editContext.armario !== targetCab || editContext.nicho !== targetNiche) {
+          enqueueNicheSync(targetCab, targetNiche);
+        }
+        showToast(`Movido para ${targetNiche}.`);
+      }
+
+      closeModal("itemModal");
+      render();
+    }
+
+    function deleteItem(armario, nicho, index) {
+      const slot = data.find(d => d.armario === armario && d.nicho === nicho);
+      if (!slot) return;
+      const removed = slot.itens[index];
+      if (!confirm(`Remover "${removed}" de ${nicho}?`)) return;
+      delete inUseMap[itemKey(armario, nicho, removed)];
+      slot.itens.splice(index, 1);
+      persistLocal();
+      enqueueNicheSync(armario, nicho);
+      render();
+      showToast("Item removido.");
+    }
+
+    function openDocModal() {
+      document.getElementById("scriptUrlInput").value = scriptUrl || "";
+      openModal("docModal");
+    }
+
+    function saveScriptUrl() {
+      const val = document.getElementById("scriptUrlInput").value.trim();
+      scriptUrl = val;
+      localStorage.setItem(URL_KEY, scriptUrl);
+      closeModal("docModal");
+      flushSyncQueue();
+      showToast("URL do Google Docs salva.");
+    }
+
+    function disconnectScript() {
+      scriptUrl = "";
+      localStorage.setItem(URL_KEY, "");
+      document.getElementById("scriptUrlInput").value = "";
+      setSyncStatus("offline", "Desconectado");
+      showToast("Sincronização desconectada.");
+    }
+
+    function openExportModal() {
+      const lines = [];
+      for (const cab of ["Armário da Esquerda", "Armários da Frente"]) {
+        lines.push(`=== ${cab.toUpperCase()} ===`);
+        for (const slot of data.filter(d => d.armario === cab)) {
+          if (slot.itens.length) {
+            const formattedItens = slot.itens.map(it => {
+              const loan = getLoanInfo(slot.armario, slot.nicho, it);
+              if (!loan) return it;
+              const info = formatLoanSummary(loan);
+              return info ? `${it} [Em uso — ${info}]` : `${it} [Em uso]`;
+            });
+            lines.push(`${slot.nicho}: ${formattedItens.join(" | ")}`);
+          } else {
+            lines.push(`${slot.nicho}: (vazio)`);
+          }
+        }
+        lines.push("");
+      }
+      document.getElementById("exportText").value = lines.join("
+");
+      openModal("exportModal");
+    }
+
+    function copyExportText() {
+      const ta = document.getElementById("exportText");
+      ta.select();
+      document.execCommand("copy");
+      showToast("Lista copiada!");
+    }
+
+    function downloadCsv() {
+      const rows = [["Armario", "Nicho", "Item", "Em_Uso", "Para_Quem", "Data_Emprestimo"]];
+      for (const slot of data) {
+        if (!slot.itens.length) {
+          rows.push([slot.armario, slot.nicho, "", "nao", "", ""]);
+        } else {
+          for (const it of slot.itens) {
+            const loan = getLoanInfo(slot.armario, slot.nicho, it);
+            const used = loan ? "sim" : "nao";
+            const paraQuem = loan ? loan.paraQuem : "";
+            const dt = loan && loan.dataEmprestimo ? formatBrDate(loan.dataEmprestimo) : "";
+            rows.push([slot.armario, slot.nicho, it, used, paraQuem, dt]);
+          }
+        }
+      }
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
+");
+      const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "inventario-ministerio-crianca.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV baixado!");
+    }
+
+    (function init() {
+      const cabSelect = document.getElementById("modalCabinet");
+      if (cabSelect) {
+        cabSelect.innerHTML = `
+          <option value="Armário da Esquerda">Armário da Esquerda</option>
+          <option value="Armários da Frente">Armários da Frente</option>
+        `;
+      }
+      render();
+      if (scriptUrl) {
+        flushSyncQueue();
+        pullFromDoc("merge", true);
+      } else {
+        setSyncStatus("offline", "Sem URL do Doc");
+      }
+    })();
+  </script>
+</body>
+</html>
