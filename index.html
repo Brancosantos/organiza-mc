@@ -540,7 +540,6 @@
           <button type="button" class="btn btn-ghost btn-sm" onclick="openAddModal()">+ Novo Item</button>
           <button type="button" class="btn btn-ghost btn-sm" onclick="openDocModal()">Google Docs</button>
           <button type="button" class="btn btn-ghost btn-sm" onclick="openExportModal()">Exportar</button>
-          <a class="btn btn-ghost btn-sm" href="/__logout" style="text-decoration:none">Sair</a>
         </div>
       </div>
 
@@ -577,7 +576,6 @@
     <div id="cabinetsContainer"></div>
   </main>
 
-  <!-- Modal Empréstimo / Em Uso na Aula -->
   <div class="modal-backdrop" id="loanModal">
     <div class="modal">
       <h3 id="loanModalTitle">Marcar em uso / empréstimo</h3>
@@ -594,7 +592,6 @@
     </div>
   </div>
 
-  <!-- Modal Adicionar / Editar / Mover -->
   <div class="modal-backdrop" id="itemModal">
     <div class="modal">
       <h3 id="itemModalTitle">Adicionar item</h3>
@@ -617,7 +614,6 @@
     </div>
   </div>
 
-  <!-- Modal Google Docs -->
   <div class="modal-backdrop" id="docModal">
     <div class="modal">
       <h3>Sincronização com Google Docs</h3>
@@ -640,7 +636,6 @@
     </div>
   </div>
 
-  <!-- Modal Exportar -->
   <div class="modal-backdrop" id="exportModal">
     <div class="modal">
       <h3>Exportar inventário</h3>
@@ -769,11 +764,7 @@
             dataEmprestimo: String(v.dataEmprestimo || "").trim()
           };
         } else {
-          out[k] = {
-            active: true,
-            paraQuem: "",
-            dataEmprestimo: ""
-          };
+          out[k] = { active: true, paraQuem: "", dataEmprestimo: "" };
         }
       }
       return out;
@@ -1361,7 +1352,7 @@
         }
       }
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1390,3 +1381,5 @@
   </script>
 </body>
 </html>
+index.html
+Exibindo index.html.
